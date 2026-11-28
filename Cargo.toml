@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 blake3-servil-core = "=0.11.0"
-signet = { git = "https://github.com/jasonhadler25/signet", rev = "87d6a9470e3dc5407e4bc63e9383c98fe87d09e6" }
+signet = { git = "https://github.com/jasonhadler25/signet", rev = "9fae7eb45d5b0ea75ccd9ba3fdafb4d1c4a18384" }
 
 [profile.test]
 opt-level = 3
@@ -22,10 +22,6 @@ incremental = false
 debug = false
 debug-assertions = true
 overflow-checks = true
-
-[profile.mutants]
-inherits = "release"
-incremental = true
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -30,6 +30,9 @@ Every commit must pass all gates on a clean working tree:
    - `h1_tag_imprint_delegates_closure`
    - `h5_allow_conflicting_expect_pin`
    - `h5_skip_expected_signet_id_match`
+7. **Causal Testing (`tools/causal_check.py` + `tools/test_causal_check.py`, SSF Manual Ch. 2):**
+   - Replaces blind per-landing mutation lists with deterministic `RED -> GREEN` split checks (`tools/causal_check.py`), verifying that regression tests fail at runtime on `BASE` and pass on `HEAD` for `fix` commits (with `Causal-Mode:` trailers for `fix`, `api`, `perf`, and `refactor`), run automatically on pull requests in CI and self-tested with 7 planted-fault fixtures in `tools/test_causal_check.py` on every landing.
+   - Paired with single-round cross-family AI reviews (Rule 2) that plant semantic faults against the diff (checking boundaries, independent oracles, negative/fail-stop paths, and `compile_fail` + positive controls).
 
 ## Bugs Caught by These Checks During Development
 
