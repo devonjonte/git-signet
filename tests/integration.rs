@@ -161,7 +161,8 @@ fn id_encoding_marker_extraction_and_armor_validation() {
     let m2 = format_signet_marker(&id2);
     assert!(extract_signet_from_refname(&format!("refs/heads/{marker}/{m2}")).is_err());
 
-    // Armor round-trip and rejection.
+    // Armor round-trip and rejection (Draft 0.6.0: BLINCSg3 armor, BLINCSs3 seed).
+    assert_eq!(git_signet::id::ARMOR_MAGIC, b"BLINCSg3");
     let tmp = temp_dir("armor");
     let rng_file = tmp.join("salt");
     Randomness::create(&rng_file).unwrap();
@@ -173,11 +174,25 @@ fn id_encoding_marker_extraction_and_armor_validation() {
     assert_eq!(dec_id, signet.id());
     assert_eq!(dec_imp, imp);
     assert!(decode_imprint_armor(b"-----BEGIN PGP SIGNATURE-----\nAAAA\n-----END PGP SIGNATURE-----\n").is_err());
-    // Reject exact-length armor with wrong 8-byte magic header (flip first byte of magic).
-    let mut bad_magic_armor = String::from_utf8(armor.clone()).unwrap();
-    assert!(bad_magic_armor.contains("\nQkxJTkNTZz"));
-    bad_magic_armor = bad_magic_armor.replacen("\nQkxJTkNTZz", "\nRkxJTkNTZz", 1);
-    assert!(decode_imprint_armor(bad_magic_armor.as_bytes()).is_err());
+    // Reject exact-length armor with legacy BLINCSg2 magic (decrementing byte 7 from '3' to '2' shifts base64 char 10 by -4).
+    let armor_str = String::from_utf8(armor.clone()).unwrap();
+    let prefix = "\nQkxJTkNTZz";
+    let pos = armor_str.find(prefix).expect("BLINCSg prefix") + prefix.len();
+    let mut legacy_g2 = armor_str.into_bytes();
+    assert!((b'M'..=b'P').contains(&legacy_g2[pos]), "expected BLINCSg3 base64 nibble");
+    legacy_g2[pos] -= 4; // '3' (0x33) -> '2' (0x32): exact BLINCSg2 payload!
+    assert!(decode_imprint_armor(&legacy_g2).is_err());
+    // Reject legacy BLINCSs2 seed file and accept BLINCSs3 seed file.
+    let mut seed_s2 = Vec::from(&b"BLINCSs2"[..]);
+    seed_s2.extend_from_slice(&[0x22u8; SEED_LEN]);
+    let s2_path = tmp.join("legacy.seed");
+    fs::write(&s2_path, &seed_s2).unwrap();
+    assert!(load_signet_from_path(&s2_path).is_err());
+    let mut seed_s3 = Vec::from(&b"BLINCSs3"[..]);
+    seed_s3.extend_from_slice(&[0x22u8; SEED_LEN]);
+    let s3_path = tmp.join("current.seed");
+    fs::write(&s3_path, &seed_s3).unwrap();
+    assert_eq!(load_signet_from_path(&s3_path).unwrap().id(), signet.id());
     let _ = fs::remove_dir_all(&tmp);
 }
 
