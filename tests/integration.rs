@@ -209,10 +209,10 @@ fn end_to_end_imprint_verify_clone_and_adversarial_rejections() {
     env.git_ok(&work, &["add", "."]);
     env.git_ok(&work, &["commit", "-m", "initial commit"]);
 
-    // Verify commit carries BOTH `signet-tree blake3` AND `gpgsig` `BLINCSg2`, and passes stock `git verify-commit`!
+    // Verify commit carries BOTH `signet-tree blake3` AND `gpgsig` `BLINCSg3`, and passes stock `git verify-commit`!
     let raw_head = env.git_ok(&work, &["cat-file", "commit", "HEAD"]);
     assert!(raw_head.contains("signet-tree blake3 "), "missing signet-tree header:\n{raw_head}");
-    assert!(raw_head.contains("gpgsig -----BEGIN SIGNED MESSAGE-----"), "missing BLINCSg2 gpgsig:\n{raw_head}");
+    assert!(raw_head.contains("gpgsig -----BEGIN SIGNED MESSAGE-----"), "missing BLINCSg3 gpgsig:\n{raw_head}");
     let vc = env.git_ok(&work, &["verify-commit", "HEAD"]);
     let _ = vc;
     let chk = env.signet_ok(&work, &["check", "HEAD", "--signet", &marker_a]);
@@ -774,7 +774,7 @@ fn astra_security_regressions_c1_c2_h1_h3_h4_h5_m2_m3() {
     assert!(parse_reference_transaction_records(format!("not-hex {one_hex} refs/heads/a\n").as_bytes()).is_err());
     assert!(parse_reference_transaction_records(format!("{zero_hex} not-hex refs/heads/a\n").as_bytes()).is_err());
 
-    // C1: An unverified / forged BLINCSg2 armor claiming sid_a MUST NOT cause add_blake3_headers_to_commit
+    // C1: An unverified / forged BLINCSg3 armor claiming sid_a MUST NOT cause add_blake3_headers_to_commit
     // to sign with local signet A, even when user.signingkey IS configured!
     let repo_dir = env.root.join("c1-repo");
     env.git_ok(&env.root, &["init", repo_dir.to_str().unwrap()]);

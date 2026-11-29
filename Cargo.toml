@@ -1,9 +1,9 @@
 [package]
 name = "git-signet"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 description = "Self-certifying BLINCS signet IDs and BLAKE3 tree/history binding for Git (pre-1.0 experimental)"
-repository = "https://github.com/jasonhadler25/git-signet"
+repository = "https://github.com/servil-software-factory/git-signet"
 license = "MIT OR Apache-2.0 OR TGPPL-1.0" # OR BOSL-1.0, see LICENSE-BOSL.txt
 readme = "README.md"
 
@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 blake3-servil-core = "=0.11.0"
-signet = { git = "https://github.com/jasonhadler25/signet", rev = "9fae7eb45d5b0ea75ccd9ba3fdafb4d1c4a18384" }
+signet = { git = "https://github.com/servil-software-factory/signet", rev = "6acc9597f06b1a10540c6ebf8c0be9a1521c14a8" }
 
 [profile.test]
 opt-level = 3

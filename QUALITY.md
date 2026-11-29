@@ -1,6 +1,6 @@
 # Quality & Verification
 
-`git-signet` follows a fail-closed, zero-`unsafe` build and verification discipline modeled on the companion [`signet`](https://github.com/jasonhadler25/signet) crate.
+`git-signet` follows a fail-closed, zero-`unsafe` build and verification discipline modeled on the companion [`signet`](https://github.com/servil-software-factory/signet) crate.
 
 ## Landing Gate (`python3 tools/land.py`)
 

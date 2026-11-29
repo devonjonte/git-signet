@@ -296,7 +296,7 @@ pub fn verify_decoded_imprint(
     }
 }
 
-/// Decode `BLINCSg2` armor and verify the salted whole-snapshot BLINCS imprint over `payload`.
+/// Decode `BLINCSg3` armor and verify the salted whole-snapshot BLINCS imprint over `payload`.
 pub fn verify_payload_imprint(repo: &mut GitRepo, kind: ObjKind, payload: &[u8], armor: &[u8], expected_id: Option<&SignetId>) -> Result<SignetId, String> {
     let (embedded_id, imprint) = decode_imprint_armor(armor)?;
     verify_decoded_imprint(repo, kind, payload, &embedded_id, &imprint, expected_id)

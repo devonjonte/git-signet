@@ -19,7 +19,7 @@ use std::io::{self, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const SEED_MAGIC: &[u8; 8] = b"BLINCSs2";
+const SEED_MAGIC: &[u8; 8] = b"BLINCSs3";
 const SEED_FILE_LEN: usize = 8 + SEED_LEN;
 const MAX_HOOK_STDIN_BYTES: usize = MAX_METADATA_OBJECT_BYTES;
 
@@ -145,13 +145,13 @@ pub fn generate_signet(custom_path: Option<&Path>) -> Result<(PathBuf, SignetId)
     Ok((path, id))
 }
 
-/// Read a `BLINCSs2` seed file (bounded read) and construct the `Signet`.
+/// Read a `BLINCSs3` seed file (bounded read) and construct the `Signet`.
 pub fn load_signet_from_path(path: &Path) -> Result<Signet, String> {
     let f = File::open(path).map_err(|e| format!("read signet seed {}: {e}", path.display()))?;
     let mut raw = Vec::with_capacity(SEED_FILE_LEN + 1);
     f.take(u64::try_from(SEED_FILE_LEN + 1).unwrap()).read_to_end(&mut raw).map_err(|e| format!("read signet seed {}: {e}", path.display()))?;
     if raw.len() != SEED_FILE_LEN || &raw[..8] != SEED_MAGIC {
-        return Err(format!("{} is not a BLINCS signet seed file (expected 40 bytes starting with BLINCSs2)", path.display()));
+        return Err(format!("{} is not a BLINCS signet seed file (expected 40 bytes starting with BLINCSs3)", path.display()));
     }
     let seed: [u8; SEED_LEN] = raw[8..].try_into().unwrap();
     Ok(Signet::from_seed(&seed))
@@ -539,7 +539,7 @@ pub fn run_post_rewrite_hook() -> Result<(), String> {
 
 /// Add `signet-tree` and `signet-parent` BLAKE3 headers to `oid` if missing or stale.
 ///
-/// Always uses a fresh **memory-only** `DigestCache`. If the commit carried a `BLINCSg2` imprint,
+/// Always uses a fresh **memory-only** `DigestCache`. If the commit carried a `BLINCSg3` imprint,
 /// it is decoded once, cryptographically verified against the pre-header snapshot, and re-imprinted
 /// ONLY IF this repository's active `user.signingkey` explicitly resolves to that exact `SignetId`.
 pub fn add_blake3_headers_to_commit(repo: &mut GitRepo, oid: &Oid) -> Result<Oid, String> {
@@ -869,7 +869,7 @@ pub fn verify_ref_batch(repo: &mut GitRepo, updates: &[RefUpdate], infer_batch_r
 }
 
 /// Strictly parse byte-exact Git `reference-transaction` lines (`<old> SP <new> SP <refname>\n`).
-/// Validates the old token strictly then discards it (never trusting old OIDs as checkpoints).
+/// Validates the old token strictly then discards it (never accepting old OIDs as checkpoints).
 pub fn parse_reference_transaction_records(raw: &[u8]) -> Result<Vec<RefUpdate>, String> {
     let mut records = Vec::new();
     for line in raw.split(|&b| b == b'\n') {
