@@ -1,0 +1,41 @@
+
+# cargo-vet audits file
+
+[criteria.agent-safe-to-deploy]
+description = """
+Reviewed by an AI coding agent (not a human auditor) to the safe-to-deploy standard:
+no serious security vulnerability to production software exposed to adversary-controlled input.
+Does not imply built-in safe-to-deploy, so downstream importers opt in explicitly via criteria-map.
+"""
+implies = "agent-safe-to-run"
+
+[criteria.agent-safe-to-run]
+description = """
+Reviewed by an AI coding agent (not a human auditor) to the safe-to-run standard:
+safe to compile and run in development, test, or build environments.
+Does not imply built-in safe-to-run, so downstream importers opt in explicitly via criteria-map.
+"""
+
+[[audits.blake3-servil-core]]
+who = "Devon Jonte <devonjonte@users.noreply.github.com>"
+criteria = "agent-safe-to-deploy"
+version = "0.11.0+2c43b150bd18c89b6c08a133446c51a3fe6981bc"
+notes = "Line-by-line / byte-for-byte verification against servil-software-factory/BLAKE3@2c43b150bd18c89b6c08a133446c51a3fe6981bc (also audited in servil-software-factory/git-bolt)."
+
+[[audits.blake3-servil-version]]
+who = "Devon Jonte <devonjonte@users.noreply.github.com>"
+criteria = "agent-safe-to-deploy"
+version = "0.11.0+2c43b150bd18c89b6c08a133446c51a3fe6981bc"
+notes = "Line-by-line audit of zero-unsafe build/version metadata crate matching servil-software-factory/BLAKE3@2c43b150bd18c89b6c08a133446c51a3fe6981bc (also audited in servil-software-factory/git-bolt)."
+
+[[audits.cfg-if]]
+who = "Devon Jonte <devonjonte@users.noreply.github.com>"
+criteria = "agent-safe-to-deploy"
+version = "1.0.5"
+notes = "Line-by-line audit of zero-unsafe macro-only cfg_if! crate (also audited in servil-software-factory/git-bolt-app)."
+
+[[audits.constant_time_eq]]
+who = "Devon Jonte <devonjonte@users.noreply.github.com>"
+criteria = "agent-safe-to-deploy"
+version = "0.4.2"
+notes = "Line-by-line audit of constant-time byte-slice comparison crate using black_box/volatile barrier (also audited in servil-software-factory/BLAKE3 and bench-hashes)."

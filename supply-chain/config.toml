@@ -1,0 +1,32 @@
+
+# cargo-vet config file
+
+[cargo-vet]
+version = "0.10"
+
+[policy.git-signet]
+criteria = "agent-safe-to-deploy"
+dev-criteria = "agent-safe-to-run"
+
+[policy.signet]
+audit-as-crates-io = true
+
+[[exemptions.getrandom]]
+version = "0.4.3"
+criteria = "agent-safe-to-deploy"
+notes = "Held pending rust-random/getrandom#885 (efi_rng high-bit UEFI error check, esp_idf void FFI signature, wasi_p1 error range)."
+
+[[exemptions.libc]]
+version = "0.2.191"
+criteria = "agent-safe-to-deploy"
+notes = "Large platform FFI bindings crate (~135k LOC); kept exempted."
+
+[[exemptions.r-efi]]
+version = "6.0.0"
+criteria = "agent-safe-to-deploy"
+notes = "Held pending r-efi/r-efi#110 (Status::is_error() bitmask vs EDK2 EFI_ERROR)."
+
+[[exemptions.signet]]
+version = "0.1.0@git:6acc9597f06b1a10540c6ebf8c0be9a1521c14a8"
+criteria = "agent-safe-to-deploy"
+notes = "Pinned pre-release signet Git revision; kept exempted while BLINCS updates and signet supply-chain PRs settle."
